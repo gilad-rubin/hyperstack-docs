@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse } from "node-html-parser";
 import { hub, packages, siteNames, siteUrl } from "../packages.mjs";
+import { fontCssProblems } from "./font-css.mjs";
 import { repoRoot, siteDirectory } from "./sources.mjs";
 
 const skillFile = ".well-known/agent-skills/hyperstack/SKILL.md";
@@ -64,6 +65,10 @@ export function auditSites(names) {
     const expectedHtml = new Set(routes.map(htmlOf));
     const expectedMarkdown = new Set(routes.map(markdownOf));
     const texts = files.filter((file) => /\.(html|md|mdx|txt|json|js|xml)$/.test(file)).map((file) => [file, read(file)]);
+    const styles = [
+      ...files.filter((file) => file.endsWith(".css")).map((file) => [file, read(file)]),
+      ...[...documents].flatMap(([file, document]) => document.querySelectorAll("style").map((element) => [file, element.rawText])),
+    ];
     const llms = read("llms.txt");
     const search = read("blume-search.json");
     const published = JSON.parse(read(".well-known/agent-skills/index.json")).skills;
@@ -79,6 +84,7 @@ export function auditSites(names) {
       leftoverGitBook: texts.filter(([file, text]) => !file.endsWith(".js") && /\{%\s*(end)?(hint|code|tabs?|step|stepper|embed)\b/.test(text)).map(([file]) => file),
       templateTags: texts.filter(([, text]) => text.includes("BLUME_TEMPLATE_TAG")).map(([file]) => file),
       unrenderedAlerts: [...documents].filter(([, document]) => /\[!(NOTE|TIP|WARNING|CAUTION)\]/.test(document.querySelector("main")?.text ?? "")).map(([file]) => file),
+      fontCss: styles.flatMap(([file, css]) => fontCssProblems(css).map((problem) => `${file}: ${problem}`)),
       headingCount: [...expectedHtml].filter((file) => documents.get(file)?.querySelectorAll("h1").length !== 1),
       missingFromLlms: routes.filter((route) => !llms.includes(`${siteUrl(name)}/${markdownOf(route)}`) && !llms.includes(`(${siteUrl(name)}${route})`)),
       missingFromSearch: routes.filter((route) => !search.includes(JSON.stringify(route))),

@@ -9,7 +9,9 @@ Edit it in the package's repository. This repository holds only what is shared:
 - `sites/<name>/`: one site's Cloudflare Worker and domain (`wrangler.jsonc`)
 - `sites/hyperstack/docs/index.md`: the hub's page
 - `site-config.mjs` and `theme.css`: the settings and look of all eight sites
-- `components/` and `fonts/`: the "Copy as Markdown" button beside each title, and the code font
+- `components/`: the "Copy as Markdown" button beside each title, and the "On this page" outline with short function names
+- `code-theme.mjs` and `diagrams.mjs`: the colors of code, and the line height and width that keep text diagrams joined
+- `fonts/`: Inter for text, IBM Plex Mono for code and a few JetBrains Mono symbols that Plex lacks, served from the site itself, with their licenses
 - `packages.mjs`: which pages of each package are published
 - `sources.lock.json`: the last commit of each package whose docs built
 - `skills/hyperstack/SKILL.md`: the skill that agents install, published on every site
@@ -27,7 +29,7 @@ npm run check -- hypergraph,hyperlimit   # only these
 cd sites/hypergraph && npx blume dev     # one site with live reload, after a check or `npm run sync`
 ```
 
-The check follows every link, including those from one site to another.
+The check follows every link, including those from one site to another. It also fails on font CSS that browsers drop or that turns off optical sizing. The build rewrites Blume's `400..700` weight ranges to the `400 700` that browsers read.
 
 ## Deploy
 

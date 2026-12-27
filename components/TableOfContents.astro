@@ -1,0 +1,10 @@
+---
+import type { ComponentProps } from "astro/types";
+import TableOfContents from "blume/components/layout/TableOfContents.astro";
+
+type Props = ComponentProps<typeof TableOfContents>;
+
+// The outline names a function; its heading on the page keeps the whole signature.
+const headings = Astro.props.headings.map((heading) => ({ ...heading, text: heading.text.replace(/^([\w.]+)\(.+$/, "$1()") }));
+---
+{Astro.slots.has("default") ? <TableOfContents {...Astro.props} headings={headings}><slot /></TableOfContents> : <TableOfContents {...Astro.props} headings={headings} />}
