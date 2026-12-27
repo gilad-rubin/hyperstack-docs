@@ -9,6 +9,7 @@ Edit it in the package's repository. This repository holds only what is shared:
 - `sites/<name>/`: one site's Cloudflare Worker and domain (`wrangler.jsonc`)
 - `sites/hyperstack/docs/index.md`: the hub's page
 - `site-config.mjs` and `theme.css`: the settings and look of all eight sites
+- `components/` and `fonts/`: the "Copy as Markdown" button beside each title, and the code font
 - `packages.mjs`: which pages of each package are published
 - `sources.lock.json`: the last commit of each package whose docs built
 - `skills/hyperstack/SKILL.md`: the skill that agents install, published on every site
@@ -32,7 +33,7 @@ The check follows every link, including those from one site to another.
 
 `.github/workflows/deploy.yml` runs every six hours, on a push to `main` and by hand. It takes a package's new docs only when they build. Otherwise that package stays at its last good commit, and the run shows a warning.
 
-- **First time:** run the workflow by hand and name the sites, such as `hyperstack,hypergraph`, or enter `all`. Left blank, it deploys only changed live sites. A site that was never deployed goes live only this way.
+- **First time:** run the workflow by hand and name the sites, such as `hyperstack,hypergraph`, or enter `all`. A site that was never deployed goes live only this way. Left blank, it deploys only changed live sites.
 - **After that:** a run deploys only the live sites whose docs or settings changed since their last deploy. The tag `deployed/<name>` marks what is live.
 
 Deploying needs the repository variable `DEPLOY_DOCS` set to `true`, and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Without the variable the workflow only builds. The package repositories need no secrets.

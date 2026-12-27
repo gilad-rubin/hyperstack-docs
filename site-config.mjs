@@ -17,6 +17,11 @@ const hubConfig = {
   llmsDetails: `Use HyperStack when a Python project needs a workflow of plain functions (Hypergraph), swappable and replayable settings (Hypster), a record of what ran with a person approving changes (Superposition), notebooks driven from code (Hypernote), cached calls (Hypercache), a limit on concurrent provider calls (Hyperlimit) or rules kept as data (Hyperrules). Each package installs on its own and has its own site, whose \`llms.txt\` lists every page: ${packages.map(({ name, label }) => `[${label}](${siteUrl(name)}/llms.txt)`).join(", ")}.`,
 };
 
+const collapsible = (items, depth = 0) =>
+  items.map((item) =>
+    item.items ? { ...item, display: "group", ...(depth === 0 && { collapsed: false }), items: collapsible(item.items, depth + 1) } : item,
+  );
+
 const packageConfig = ({ name, label, description }) => ({
   sidebar: navigation[name].sidebar,
   redirects: [],
@@ -41,7 +46,18 @@ export function siteConfig(name) {
           items: [switcherItem("All packages", hub.name), ...packages.map((item) => switcherItem(item.label, item.name))],
         },
       ],
-      sidebar,
+      sidebar: collapsible(sidebar),
+    },
+    theme: {
+      fonts: {
+        body: "inter",
+        display: "inter",
+        mono: {
+          name: "Paper Mono",
+          fallback: "mono",
+          variants: [400, 500].map((weight) => ({ src: "../../fonts/paper-mono.woff2", weight, style: "normal" })),
+        },
+      },
     },
     redirects,
     footer: {
