@@ -1,0 +1,24 @@
+{
+  "name": "hyperstack-docs",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.19.0" },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "update": "node scripts/update-sources.mjs",
+    "build": "npm run sync && blume build && node scripts/audit.mjs",
+    "check": "npm run build && blume validate --strict",
+    "dev": "npm run sync && blume dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "blume": "2.3.2",
+    "gemoji": "8.1.0",
+    "github-slugger": "2.0.0",
+    "node-html-parser": "9.0.23"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

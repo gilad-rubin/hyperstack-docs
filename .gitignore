@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.blume/
+.astro/
+.sources/
+.wrangler/
+docs/*/
+navigation.json
