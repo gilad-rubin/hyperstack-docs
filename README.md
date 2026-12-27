@@ -32,7 +32,7 @@ The check follows every link, including those from one site to another.
 
 `.github/workflows/deploy.yml` runs every six hours, on a push to `main` and by hand. It takes a package's new docs only when they build. Otherwise that package stays at its last good commit, and the run shows a warning.
 
-- **First time:** run the workflow by hand and name the sites, such as `hyperstack,hypergraph`, or leave `all`. A site that was never deployed goes live only this way.
+- **First time:** run the workflow by hand and name the sites, such as `hyperstack,hypergraph`, or enter `all`. Left blank, it deploys only changed live sites. A site that was never deployed goes live only this way.
 - **After that:** a run deploys only the live sites whose docs or settings changed since their last deploy. The tag `deployed/<name>` marks what is live.
 
 Deploying needs the repository variable `DEPLOY_DOCS` set to `true`, and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Without the variable the workflow only builds. The package repositories need no secrets.

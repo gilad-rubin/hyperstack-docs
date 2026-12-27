@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       sites:
-        description: "Sites to deploy: all, or a list such as hyperstack,hypergraph"
-        default: all
+        description: "Sites to deploy: blank for changed live sites, all, or a list such as hyperstack,hypergraph"
+        default: ""
   push:
     branches: [main]
 

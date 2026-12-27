@@ -14,14 +14,13 @@ Seven Python packages by Gilad Rubin. Install only the ones the task needs; thre
 | Connect functions into a pipeline, agent loop or workflow that waits for a person | Hypergraph | `uv add "hypergraph-py>=0.2.0b1"` | `import hypergraph` | [Quick Start](https://hypergraph.giladrubin.com/introduction/quick-start.md) |
 | Choose, nest, replay or optimize settings | Hypster | `uv add hypster` | `import hypster` | [Installation](https://hypster.giladrubin.com/getting-started/installation.md) |
 | Record what ran, and hold an agent's change for approval | Superposition | `uv add "superposition-py[engine]>=0.1.0b2"` | `import sp` | [Overview](https://superposition.giladrubin.com/index.md) |
-| Create, run and read Jupyter notebooks from a shell or script | Hypernote | `uv add "hypernote>=0.6.0" "jupyter-server-nbmodel==0.1.1a4" --dev` | `import hypernote` | [Getting started](https://hypernote.giladrubin.com/getting-started.md) |
+| Create, run and read Jupyter notebooks from a shell or script | Hypernote | `uv add --dev hypernote` | `import hypernote` | [Getting started](https://hypernote.giladrubin.com/getting-started.md) |
 | Keep the results of expensive calls | Hypercache | `pip install hypercache` | `import hypercache` | [Quickstart](https://hypercache.giladrubin.com/quickstart.md) |
 | Find how many provider calls can run at once | Hyperlimit | `uv add git+https://github.com/gilad-rubin/hyperlimit.git` | `import hyperlimit` | [Overview](https://hyperlimit.giladrubin.com/index.md) |
 | Match conditions stored as JSON or Markdown | Hyperrules | `uv add git+https://github.com/gilad-rubin/hyperrules.git` | `import hyperrules` | [Overview](https://hyperrules.giladrubin.com/index.md) |
 
 - Hyperlimit and Hyperrules install from GitHub, not PyPI. The PyPI project named `sp` is unrelated to Superposition.
 - Keep the `>=...b1` and `>=...b2` parts: they let the installer pick a beta of that one package.
-- PyPI has Hypernote `0.6.0`. Its pages also describe changes made since then, so a detail there can be missing from the installed version.
 
 ## Core concepts
 
@@ -173,7 +172,6 @@ except sp.ApprovalRequired as parked:
 - **Hyperrules, access rules**: a condition is false when its field is missing, so a `not` group around it turns true. Use `not_in` or `!=` instead.
 - **Hypster, `NestedValueConflictError` "conflicts with hp.nest(values=...)"**: the parent config pinned that value. Remove the caller's value, or move the default into the child.
 - **Hypster, `ValueError` "Unknown or unreachable parameters"**: the name is misspelled or belongs to a branch not selected. Run `explore(config, values=...)` to see the active branch.
-- **Hypernote, `ix` returns `"status": "failed"` with no output**: `uv add hypernote` alone installs `0.5.0`, because `0.6.0` needs a pre-release of `jupyter-server-nbmodel` that uv skips unless you name it. Use the install command in the table.
 - **Hypernote, nothing answers**: the CLI and the SDK need a running server; only `setup serve` starts one. Create `tmp` first, or the log redirect fails.
 - **Hypernote, SDK `403`**: the CLI finds the server's token, the SDK does not. Set `HYPERNOTE_TOKEN` before `setup serve`, or pass `token=` to `hypernote.connect`.
 - **Hypergraph, `IncompatibleRunnerError`**: a graph with an interrupt ran on `SyncRunner`. Use `AsyncRunner`.
