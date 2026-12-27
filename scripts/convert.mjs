@@ -8,8 +8,10 @@ import { owner, packages, siteUrl } from "../packages.mjs";
 
 const alerts = { info: "NOTE", success: "TIP", warning: "WARNING", danger: "CAUTION" };
 const emojiByName = new Map(gemoji.flatMap(({ emoji, names }) => names.map((name) => [name, emoji])));
-const literalText = /(?<!`)(`+)(?!`)(?:(?!\n\s*\n)[\s\S])*?[^`]\1(?!`)|\{%.*?%\}|^<.*$/gm;
+const literalText = /(?<!`)(`+)(?!`)(?:(?!\n\s*\n)[\s\S])*?[^`]\1(?!`)|\{%.*?%\}|^<(?!https?:).*$/gm;
 const componentBlock = /^\s*\{% (hint|stepper)\b|<table data-view="cards"/m;
+const mermaidFence = /^\s*(?:`{3,}|~{3,})\s*mermaid\b/;
+const textBox = /^\s*┌─+┐\s*$/m;
 
 const readSource = (root, file) => fs.readFileSync(path.join(root, file), "utf8").replace(/\r\n/g, "\n");
 
@@ -59,6 +61,10 @@ const proseOf = (text) =>
   splitFences(text)
     .filter(({ type }) => type === "prose")
     .map((segment) => segment.text);
+
+export const mermaidFences = (text) => splitFences(text).filter((segment) => segment.type === "code" && mermaidFence.test(segment.text));
+
+const isMdxPage = (text) => mermaidFences(text).length > 0 || proseOf(text).some((prose) => componentBlock.test(prose));
 
 const plainText = (markdown) =>
   markdown
@@ -116,9 +122,9 @@ function listPages(definition, root) {
   return [{ items: [overview, ...top.items] }, ...sections.filter(({ items }) => items.length)];
 }
 
-function outputPath(definition, file, isComponentPage) {
+function outputPath(definition, file, mdx) {
   const relative = file === definition.overview ? "index.md" : file.replace(/^docs\//, "").replace(/(^|\/)README\.md$/, "$1index.md");
-  return isComponentPage ? relative.replace(/\.md$/, ".mdx") : relative;
+  return mdx ? relative.replace(/\.md$/, ".mdx") : relative;
 }
 
 const routeOf = (output) => {
@@ -135,10 +141,10 @@ export function indexPages(sources) {
     const pages = new Map();
     for (const { file, title } of flatten(sections.flatMap(({ items }) => items))) {
       const text = readSource(root, file);
-      const component = proseOf(text).some((prose) => componentBlock.test(prose));
-      const output = outputPath(definition, file, component);
+      const mdx = isMdxPage(text);
+      const output = outputPath(definition, file, mdx);
       const route = routeOf(output);
-      pages.set(file, { file, text, title, component, output, route, url: `${siteUrl(definition.name)}${route}`, anchors: headingAnchors(text) });
+      pages.set(file, { file, text, title, mdx, output, route, url: `${siteUrl(definition.name)}${route}`, anchors: headingAnchors(text) });
     }
     index.set(definition.name, { definition, root, sections, pages });
   }
@@ -257,7 +263,11 @@ const rewriteLinks = (text, resolve) =>
     .replace(/\]\(([^()\s]+)((?:\s+"[^"]*")?)\)/g, (_, target, title) => `](${resolve(target)}${title})`)
     .replace(/^(\[[^\]]+\]:\s+)(\S+)/gm, (_, label, target) => label + resolve(target));
 
-const escapeExpressions = (text) => text.replace(/[{}]/g, "\\$&");
+const escapeForMdx = (text) =>
+  text
+    .replace(/<(https?:\/\/[^\s<>]+)>/g, "[$1]($1)")
+    .replace(/<(?![A-Za-z/!])/g, "\\<")
+    .replace(/[{}]/g, "\\$&");
 
 function omitSections(text, headings) {
   let omitted = false;
@@ -297,7 +307,7 @@ function convertPage(index, source, file, output) {
   const rewritten = mapProse(body, (prose) =>
     mapOutsideLiterals(prose, (text) => {
       const linked = replaceEmoji(rewriteLinks(text, resolve));
-      return page.component ? escapeExpressions(linked) : linked;
+      return page.mdx ? escapeForMdx(linked) : linked;
     }),
   );
   const converted = convertBlocks(rewritten, { index, file: `${definition.name}/${file}`, resolve });
@@ -331,6 +341,9 @@ export function convertAll(sources) {
   for (const [name, source] of index) {
     const files = new Map();
     const assets = new Map();
+    for (const [file, { text }] of source.pages)
+      if (splitFences(text).some(({ type, text: segment }) => type === "code" && textBox.test(segment)))
+        warnings.push(`${name}/${file} draws boxes in text; write the diagram in a mermaid fence`);
     for (const [file, page] of source.pages) files.set(page.output, convertPage(index, source, file, { assets, warnings }));
     for (const [output, file] of assets) files.set(output, fs.readFileSync(file));
     sites[name] = { files, routes: [...source.pages.values()].map(({ route }) => route), sidebar: sidebarOf(source) };

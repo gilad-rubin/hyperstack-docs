@@ -7,6 +7,7 @@
     "sync": "node scripts/sync.mjs",
     "update": "node scripts/update-sources.mjs",
     "check": "npm run sync && node scripts/build.mjs",
+    "check:diagrams": "node scripts/check-diagrams.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
@@ -14,9 +15,11 @@
     "gemoji": "8.1.0",
     "github-slugger": "2.0.0",
     "node-html-parser": "9.0.23",
+    "pele": "1.13.0",
     "postcss": "8.5.35"
   },
   "devDependencies": {
+    "playwright-core": "1.66.1",
     "wrangler": "4.177.0"
   }
 }
