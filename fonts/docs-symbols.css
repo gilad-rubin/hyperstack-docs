@@ -1,0 +1,9 @@
+/* Arrows and shapes that IBM Plex Mono lacks, from JetBrains Mono, as wide as Plex's own letters. */
+@font-face {
+  font-family: "Docs Symbols";
+  src: url("./docs-symbols.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2190-21FF, U+25A0-27BF;
+}

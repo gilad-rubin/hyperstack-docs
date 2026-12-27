@@ -4,6 +4,7 @@ import { availableParallelism } from "node:os";
 import path from "node:path";
 import { parseSiteNames } from "../packages.mjs";
 import { auditSites } from "./audit.mjs";
+import { rewriteWeightRanges } from "./font-css.mjs";
 import { repoRoot, siteDirectory } from "./sources.mjs";
 
 const blume = path.join(repoRoot, "node_modules/.bin/blume");
@@ -21,10 +22,21 @@ function runBlume(name, ...args) {
   });
 }
 
+function rewriteFontCss(dist) {
+  for (const file of fs.readdirSync(dist, { recursive: true }).filter((name) => /\.(css|html)$/.test(name))) {
+    const target = path.join(dist, file);
+    const text = fs.readFileSync(target, "utf8");
+    const rewritten = rewriteWeightRanges(text);
+    if (rewritten !== text) fs.writeFileSync(target, rewritten);
+  }
+}
+
 async function buildSite(name) {
   const started = Date.now();
-  fs.rmSync(path.join(siteDirectory(name), "dist"), { recursive: true, force: true });
+  const dist = path.join(siteDirectory(name), "dist");
+  fs.rmSync(dist, { recursive: true, force: true });
   await runBlume(name, "build");
+  rewriteFontCss(dist);
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   await runBlume(name, "validate", "--strict");
   console.log(`${name}: built in ${seconds} s, validate --strict passed`);

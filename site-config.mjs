@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { defineConfig } from "blume";
+import { codeTheme } from "./code-theme.mjs";
+import { diagrams } from "./diagrams.mjs";
 import { hub, packages, siteUrl } from "./packages.mjs";
 
 const navigation = JSON.parse(readFileSync(new URL("./navigation.json", import.meta.url), "utf8"));
@@ -21,6 +23,10 @@ const collapsible = (items, depth = 0) =>
   items.map((item) =>
     item.items ? { ...item, display: "group", ...(depth === 0 && { collapsed: false }), items: collapsible(item.items, depth + 1) } : item,
   );
+
+const font = (file, face) => ({ src: `../../fonts/${file}.woff2`, ...face });
+const inter = { name: "Inter", variants: [font("inter", { style: "normal" }), font("inter-italic", { style: "italic" })] };
+const plexMono = { name: "IBM Plex Mono", fallback: "mono", variants: [400, 600].map((weight) => font(`plex-mono-${weight}`, { weight, style: "normal" })) };
 
 const packageConfig = ({ name, label, description }) => ({
   sidebar: navigation[name].sidebar,
@@ -50,13 +56,9 @@ export function siteConfig(name) {
     },
     theme: {
       fonts: {
-        body: "inter",
-        display: "inter",
-        mono: {
-          name: "Paper Mono",
-          fallback: "mono",
-          variants: [400, 500].map((weight) => ({ src: "../../fonts/paper-mono.woff2", weight, style: "normal" })),
-        },
+        body: inter,
+        display: inter,
+        mono: plexMono,
       },
     },
     redirects,
@@ -67,7 +69,8 @@ export function siteConfig(name) {
         { label: "Work with me", href: "https://www.giladrubin.com/#contact" },
       ],
     },
-    markdown: { code: { theme: { light: "github-light-default", dark: "github-dark-default" } } },
+    markdown: { code: { theme: { light: codeTheme("light"), dark: codeTheme("dark") } } },
+    integrations: [diagrams],
     feedback: false,
     agents: { skills: "../../skills", skillMd: site === hub, llmsTxt: { details: llmsDetails } },
   });
