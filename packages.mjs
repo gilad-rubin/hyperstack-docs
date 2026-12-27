@@ -1,5 +1,11 @@
 export const owner = "gilad-rubin";
 
+export const hub = {
+  name: "hyperstack",
+  label: "HyperStack",
+  description: "Seven Python packages for building, running and approving AI workflows.",
+};
+
 export const packages = [
   {
     name: "hypergraph",
@@ -89,3 +95,15 @@ export const packages = [
     omitSections: [],
   },
 ];
+
+export const siteNames = [hub, ...packages].map(({ name }) => name);
+
+export const siteUrl = (name) => `https://${name}.giladrubin.com`;
+
+export function parseSiteNames(list) {
+  if (!list || list === "all") return siteNames;
+  const names = list.split(",").map((name) => name.trim());
+  const unknown = names.filter((name) => !siteNames.includes(name));
+  if (unknown.length) throw new Error(`unknown sites: ${unknown.join(", ")}; use all or any of ${siteNames.join(",")}`);
+  return names;
+}

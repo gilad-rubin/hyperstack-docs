@@ -1,10 +1,10 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { packages } from "../packages.mjs";
-import { digestPackage } from "./convert.mjs";
-import { convertCommits, latestCommit, readLock, siteRoot, writeLock } from "./sources.mjs";
+import { sitesWithNewDocs } from "./convert.mjs";
+import { convertCommits, latestCommit, readLock, repoRoot, writeLock } from "./sources.mjs";
 
-const siteBuilds = () => spawnSync("npm", ["run", "check"], { cwd: siteRoot, stdio: "inherit" }).status === 0;
+const sitesBuild = (names) => spawnSync("npm", ["run", "check", "--", names.join(",")], { cwd: repoRoot, stdio: "inherit" }).status === 0;
 
 let lastGood = readLock();
 const updated = [];
@@ -15,9 +15,10 @@ for (const definition of packages) {
   try {
     const candidate = { ...lastGood, [name]: latestCommit(definition) };
     if (candidate[name] === lastGood[name]) continue;
-    if (digestPackage(convertCommits(candidate), name) === digestPackage(convertCommits(lastGood), name)) continue;
+    const affected = sitesWithNewDocs(convertCommits(lastGood), convertCommits(candidate));
+    if (!affected.length) continue;
     writeLock(candidate);
-    if (!siteBuilds()) throw new Error("the site does not build with its new docs");
+    if (!sitesBuild(affected)) throw new Error(`${affected.join(", ")} did not build with its new docs`);
     lastGood = candidate;
     updated.push(name);
   } catch (error) {

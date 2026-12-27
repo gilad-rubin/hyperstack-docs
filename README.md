@@ -1,17 +1,19 @@
 # HyperStack docs
 
-The documentation site of seven packages: Hypergraph, Hypster, Superposition, Hypernote, Hypercache, Hyperlimit and Hyperrules. It is built with [Blume](https://github.com/haydenbleasel/blume) from the docs in each package's own repository.
+Eight documentation sites: one for each of Hypergraph, Hypster, Superposition, Hypernote, Hypercache, Hyperlimit and Hyperrules, and a hub at `hyperstack.giladrubin.com` that links to them. [Blume](https://github.com/haydenbleasel/blume) builds each package's site from the docs in that package's own repository.
 
 ## Change a page
 
 Edit it in the package's repository. This repository holds only what is shared:
 
-- `docs/index.md`: the home page
+- `sites/<name>/`: one site's Cloudflare Worker and domain (`wrangler.jsonc`)
+- `sites/hyperstack/docs/index.md`: the hub's page
+- `site-config.mjs` and `theme.css`: the settings and look of all eight sites
 - `packages.mjs`: which pages of each package are published
 - `sources.lock.json`: the last commit of each package whose docs built
-- `skills/hyperstack/SKILL.md`: the skill that agents install
+- `skills/hyperstack/SKILL.md`: the skill that agents install, published on every site
 
-`docs/<package>/` is generated and not committed.
+`sites/<package>/docs/` is generated and not committed.
 
 ## Build
 
@@ -19,12 +21,18 @@ Needs Node 22.19 or later.
 
 ```bash
 npm ci
-npm run check   # fetch the docs, build dist/, check every page and link
-npm run dev     # the same docs with live reload
+npm run check                            # fetch the docs, build and check all eight sites
+npm run check -- hypergraph,hyperlimit   # only these
+cd sites/hypergraph && npx blume dev     # one site with live reload, after a check or `npm run sync`
 ```
+
+The check follows every link, including those from one site to another.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` runs every six hours, on a push to `main` and by hand. It takes a package's new docs only when the whole site still builds with them. Otherwise that package stays at its last good commit, and the run shows a warning.
+`.github/workflows/deploy.yml` runs every six hours, on a push to `main` and by hand. It takes a package's new docs only when they build. Otherwise that package stays at its last good commit, and the run shows a warning.
+
+- **First time:** run the workflow by hand and name the sites, such as `hyperstack,hypergraph`, or leave `all`. A site that was never deployed goes live only this way.
+- **After that:** a run deploys only the live sites whose docs or settings changed since their last deploy. The tag `deployed/<name>` marks what is live.
 
 Deploying needs the repository variable `DEPLOY_DOCS` set to `true`, and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Without the variable the workflow only builds. The package repositories need no secrets.

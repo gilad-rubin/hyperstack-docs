@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
+    inputs:
+      sites:
+        description: "Sites to deploy: all, or a list such as hyperstack,hypergraph"
+        default: all
   push:
     branches: [main]
 
@@ -19,6 +23,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -28,20 +34,38 @@ jobs:
       - name: Take new docs from the seven package repositories
         id: sources
         run: npm run update
-      - name: Build the site
-        id: build
-        if: github.event_name != 'schedule' || steps.sources.outputs.changed == 'true'
-        run: npm run check
-      - name: Deploy to Cloudflare Workers
-        if: steps.build.outcome == 'success' && vars.DEPLOY_DOCS == 'true'
-        run: npm run deploy
+      - name: Choose the sites to deploy
+        id: selection
+        run: node scripts/select-sites.mjs "$REQUESTED"
         env:
+          REQUESTED: ${{ inputs.sites }}
+      - name: Build and check all eight sites
+        if: github.event_name != 'schedule' || steps.selection.outputs.sites != ''
+        run: npm run check
+      - name: Deploy the chosen sites to Cloudflare Workers
+        id: deploy
+        if: steps.selection.outputs.sites != '' && vars.DEPLOY_DOCS == 'true'
+        run: |
+          for site in $SITES; do
+            npx wrangler deploy --config "sites/$site/wrangler.jsonc"
+          done
+        env:
+          SITES: ${{ steps.selection.outputs.sites }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Record the commits this site was built from
+      - name: Record the commits the docs come from
         if: steps.sources.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update docs sources" sources.lock.json
           git push
+      - name: Mark what is live on each deployed site
+        if: steps.deploy.outcome == 'success'
+        run: |
+          for site in $SITES; do
+            git tag --force "deployed/$site"
+            git push --force origin "refs/tags/deployed/$site"
+          done
+        env:
+          SITES: ${{ steps.selection.outputs.sites }}

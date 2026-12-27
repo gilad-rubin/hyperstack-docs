@@ -4,7 +4,7 @@ import path from "node:path";
 import { gemoji } from "gemoji";
 import GithubSlugger from "github-slugger";
 import { parse } from "node-html-parser";
-import { owner, packages } from "../packages.mjs";
+import { owner, packages, siteUrl } from "../packages.mjs";
 
 const alerts = { info: "NOTE", success: "TIP", warning: "WARNING", danger: "CAUTION" };
 const emojiByName = new Map(gemoji.flatMap(({ emoji, names }) => names.map((name) => [name, emoji])));
@@ -118,7 +118,7 @@ function listPages(definition, root) {
 
 function outputPath(definition, file, isComponentPage) {
   const relative = file === definition.overview ? "index.md" : file.replace(/^docs\//, "").replace(/(^|\/)README\.md$/, "$1index.md");
-  return path.posix.join(definition.name, isComponentPage ? relative.replace(/\.md$/, ".mdx") : relative);
+  return isComponentPage ? relative.replace(/\.md$/, ".mdx") : relative;
 }
 
 const routeOf = (output) => {
@@ -137,7 +137,8 @@ export function indexPages(sources) {
       const text = readSource(root, file);
       const component = proseOf(text).some((prose) => componentBlock.test(prose));
       const output = outputPath(definition, file, component);
-      pages.set(file, { text, title, component, output, route: routeOf(output), anchors: headingAnchors(text) });
+      const route = routeOf(output);
+      pages.set(file, { file, text, title, component, output, route, url: `${siteUrl(definition.name)}${route}`, anchors: headingAnchors(text) });
     }
     index.set(definition.name, { definition, root, sections, pages });
   }
@@ -149,10 +150,12 @@ function linkResolver(index, source, file, { assets, warnings }) {
   const from = path.posix.dirname(pages.get(file).output);
   const liveAnchor = (page, suffix) => {
     if (!suffix || page.anchors.has(decodeURIComponent(suffix.slice(1)))) return suffix;
-    warnings.push(`${definition.name}/${file} links to ${suffix}, a heading ${page.route} does not have; the link opens the page`);
+    warnings.push(`${definition.name}/${file} links to ${suffix}, a heading ${page.url} does not have; the link opens the page`);
     return "";
   };
-  const toPage = (page, suffix) => `${path.posix.relative(from, page.output) || path.posix.basename(page.output)}${liveAnchor(page, suffix)}`;
+  const addressOf = (page) =>
+    pages.get(page.file) === page ? path.posix.relative(from, page.output) || path.posix.basename(page.output) : page.url;
+  const toPage = (page, suffix) => `${addressOf(page)}${liveAnchor(page, suffix)}`;
 
   return (target) => {
     const suffix = target.match(/#.*$/)?.[0] ?? "";
@@ -173,7 +176,7 @@ function linkResolver(index, source, file, { assets, warnings }) {
     if (page) return toPage(page, suffix);
     if (!fs.existsSync(path.join(root, resolved))) throw new Error(`${definition.name}/${file} links to ${target}, which does not exist`);
     if (/\.(png|jpe?g|gif|svg|webp|avif)$/i.test(resolved)) {
-      const asset = path.posix.join(definition.name, resolved.replace(/^docs\//, "").replace(/(^|\/)\./g, "$1"));
+      const asset = resolved.replace(/^docs\//, "").replace(/(^|\/)\./g, "$1");
       assets.set(asset, path.join(root, resolved));
       return encodeURI(path.posix.relative(from, asset));
     }
@@ -313,32 +316,33 @@ function convertPage(index, source, file, output) {
   return `${frontmatter.join("\n")}\n\n${converted.trim().replace(/\n{3,}/g, "\n\n")}\n`;
 }
 
-function sidebarOf({ definition, sections, pages }) {
+function sidebarOf({ sections, pages }) {
   const toItem = ({ title, file, items }) =>
     items.length ? { label: title, root: pages.get(file).route, items: items.map(toItem) } : pages.get(file).route;
-  const items = sections.flatMap((section) =>
+  return sections.flatMap((section) =>
     section.label ? [{ label: section.label, items: section.items.map(toItem) }] : section.items.map(toItem),
   );
-  if (items.length === 1) return { label: definition.label, href: `/${definition.name}` };
-  return { label: definition.label, root: `/${definition.name}`, display: "page", items };
 }
 
 export function convertAll(sources) {
   const index = indexPages(sources);
-  const files = new Map();
-  const assets = new Map();
   const warnings = [];
-  const navigation = {};
+  const sites = {};
   for (const [name, source] of index) {
+    const files = new Map();
+    const assets = new Map();
     for (const [file, page] of source.pages) files.set(page.output, convertPage(index, source, file, { assets, warnings }));
-    navigation[name] = { routes: [...source.pages.values()].map(({ route }) => route), sidebar: sidebarOf(source) };
+    for (const [output, file] of assets) files.set(output, fs.readFileSync(file));
+    sites[name] = { files, routes: [...source.pages.values()].map(({ route }) => route), sidebar: sidebarOf(source) };
   }
-  for (const [output, file] of assets) files.set(output, fs.readFileSync(file));
-  return { files, navigation, warnings };
+  return { sites, warnings };
 }
 
-export function digestPackage({ files, navigation }, name) {
-  const hash = createHash("sha256").update(JSON.stringify(navigation[name]));
-  for (const [output, content] of files) if (output.startsWith(`${name}/`)) hash.update(output).update(content);
+function digestSite({ files, routes, sidebar }) {
+  const hash = createHash("sha256").update(JSON.stringify({ routes, sidebar }));
+  for (const [output, content] of files) hash.update(output).update(content);
   return hash.digest("hex");
 }
+
+export const sitesWithNewDocs = (before, after) =>
+  Object.keys(after.sites).filter((name) => digestSite(before.sites[name]) !== digestSite(after.sites[name]));

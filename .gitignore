@@ -4,5 +4,6 @@ dist/
 .astro/
 .sources/
 .wrangler/
-docs/*/
+sites/*/docs/
+!sites/hyperstack/docs/
 navigation.json

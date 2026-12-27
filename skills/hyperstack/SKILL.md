@@ -11,13 +11,13 @@ Seven Python packages by Gilad Rubin. Install only the ones the task needs; thre
 
 | Need | Package | Install | Import | Start page |
 | --- | --- | --- | --- | --- |
-| Connect functions into a pipeline, agent loop or workflow that waits for a person | Hypergraph | `uv add "hypergraph-py>=0.2.0b1"` | `import hypergraph` | [Quick Start](https://hyperstack.giladrubin.com/hypergraph/introduction/quick-start.md) |
-| Choose, nest, replay or optimize settings | Hypster | `uv add hypster` | `import hypster` | [Installation](https://hyperstack.giladrubin.com/hypster/getting-started/installation.md) |
-| Record what ran, and hold an agent's change for approval | Superposition | `uv add "superposition-py[engine]>=0.1.0b2"` | `import sp` | [Overview](https://hyperstack.giladrubin.com/superposition.md) |
-| Create, run and read Jupyter notebooks from a shell or script | Hypernote | `uv add "hypernote>=0.6.0" "jupyter-server-nbmodel==0.1.1a4" --dev` | `import hypernote` | [Getting started](https://hyperstack.giladrubin.com/hypernote/getting-started.md) |
-| Keep the results of expensive calls | Hypercache | `pip install hypercache` | `import hypercache` | [Quickstart](https://hyperstack.giladrubin.com/hypercache/quickstart.md) |
-| Find how many provider calls can run at once | Hyperlimit | `uv add git+https://github.com/gilad-rubin/hyperlimit.git` | `import hyperlimit` | [Overview](https://hyperstack.giladrubin.com/hyperlimit.md) |
-| Match conditions stored as JSON or Markdown | Hyperrules | `uv add git+https://github.com/gilad-rubin/hyperrules.git` | `import hyperrules` | [Overview](https://hyperstack.giladrubin.com/hyperrules.md) |
+| Connect functions into a pipeline, agent loop or workflow that waits for a person | Hypergraph | `uv add "hypergraph-py>=0.2.0b1"` | `import hypergraph` | [Quick Start](https://hypergraph.giladrubin.com/introduction/quick-start.md) |
+| Choose, nest, replay or optimize settings | Hypster | `uv add hypster` | `import hypster` | [Installation](https://hypster.giladrubin.com/getting-started/installation.md) |
+| Record what ran, and hold an agent's change for approval | Superposition | `uv add "superposition-py[engine]>=0.1.0b2"` | `import sp` | [Overview](https://superposition.giladrubin.com/index.md) |
+| Create, run and read Jupyter notebooks from a shell or script | Hypernote | `uv add "hypernote>=0.6.0" "jupyter-server-nbmodel==0.1.1a4" --dev` | `import hypernote` | [Getting started](https://hypernote.giladrubin.com/getting-started.md) |
+| Keep the results of expensive calls | Hypercache | `pip install hypercache` | `import hypercache` | [Quickstart](https://hypercache.giladrubin.com/quickstart.md) |
+| Find how many provider calls can run at once | Hyperlimit | `uv add git+https://github.com/gilad-rubin/hyperlimit.git` | `import hyperlimit` | [Overview](https://hyperlimit.giladrubin.com/index.md) |
+| Match conditions stored as JSON or Markdown | Hyperrules | `uv add git+https://github.com/gilad-rubin/hyperrules.git` | `import hyperrules` | [Overview](https://hyperrules.giladrubin.com/index.md) |
 
 - Hyperlimit and Hyperrules install from GitHub, not PyPI. The PyPI project named `sp` is unrelated to Superposition.
 - Keep the `>=...b1` and `>=...b2` parts: they let the installer pick a beta of that one package.
@@ -25,13 +25,13 @@ Seven Python packages by Gilad Rubin. Install only the ones the task needs; thre
 
 ## Core concepts
 
-- **Hypergraph**: a node is a function with a named output, and an edge forms where an output name matches a parameter name. [Core concepts](https://hyperstack.giladrubin.com/hypergraph/core-concepts/getting-started.md)
-- **Hypster**: a config is a function whose first argument is `hp: HP`; `values=` picks its parameters by name or dotted path. [Values & Overrides](https://hyperstack.giladrubin.com/hypster/in-depth/values-and-overrides.md)
-- **Superposition**: the Gate checks authority and writes immutable records, while your own process runs the code. [Core concepts](https://hyperstack.giladrubin.com/superposition/core-concepts.md)
-- **Hypernote**: Jupyter owns the `.ipynb` file; Hypernote owns the kernels, jobs and input around it. [Runtime model](https://hyperstack.giladrubin.com/hypernote/runtime-model.md)
-- **Hypercache**: the key holds the method's inputs plus what `config=` returns. [Design decisions](https://hyperstack.giladrubin.com/hypercache/design.md)
-- **Hyperlimit**: the limit rises after clean completions and halves on a throttle. [Overview](https://hyperstack.giladrubin.com/hyperlimit.md)
-- **Hyperrules**: a rule is a dict with a `when` condition tree and a payload the engine never reads. [Overview](https://hyperstack.giladrubin.com/hyperrules.md)
+- **Hypergraph**: a node is a function with a named output, and an edge forms where an output name matches a parameter name. [Core concepts](https://hypergraph.giladrubin.com/core-concepts/getting-started.md)
+- **Hypster**: a config is a function whose first argument is `hp: HP`; `values=` picks its parameters by name or dotted path. [Values & Overrides](https://hypster.giladrubin.com/in-depth/values-and-overrides.md)
+- **Superposition**: the Gate checks authority and writes immutable records, while your own process runs the code. [Core concepts](https://superposition.giladrubin.com/core-concepts.md)
+- **Hypernote**: Jupyter owns the `.ipynb` file; Hypernote owns the kernels, jobs and input around it. [Runtime model](https://hypernote.giladrubin.com/runtime-model.md)
+- **Hypercache**: the key holds the method's inputs plus what `config=` returns. [Design decisions](https://hypercache.giladrubin.com/design.md)
+- **Hyperlimit**: the limit rises after clean completions and halves on a throttle. [Overview](https://hyperlimit.giladrubin.com/index.md)
+- **Hyperrules**: a rule is a dict with a `when` condition tree and a payload the engine never reads. [Overview](https://hyperrules.giladrubin.com/index.md)
 
 ## Common tasks
 
@@ -53,7 +53,7 @@ result = SyncRunner().run(graph, {"x": 5})
 print(result["result"])   # 20
 ```
 
-Branches and loops: [Routing](https://hyperstack.giladrubin.com/hypergraph/patterns/routing.md), [Agentic Loops](https://hyperstack.giladrubin.com/hypergraph/patterns/agentic-loops.md).
+Branches and loops: [Routing](https://hypergraph.giladrubin.com/patterns/routing.md), [Agentic Loops](https://hypergraph.giladrubin.com/patterns/agentic-loops.md).
 
 ### Pause for a person
 
@@ -70,7 +70,7 @@ paused = await runner.run(graph, {"draft": draft})
 completed = await runner.run(graph, {"draft": draft, paused.pause.response_key: True})
 ```
 
-See [Human-in-the-Loop](https://hyperstack.giladrubin.com/hypergraph/patterns/human-in-the-loop.md). To keep a pause across a restart, see [Run Durable Work](https://hyperstack.giladrubin.com/hypergraph/how-to/run-durable-work.md).
+See [Human-in-the-Loop](https://hypergraph.giladrubin.com/patterns/human-in-the-loop.md). To keep a pause across a restart, see [Run Durable Work](https://hypergraph.giladrubin.com/how-to/run-durable-work.md).
 
 ### Configure and replay a run
 
@@ -87,7 +87,7 @@ run = instantiate_with_params(llm_config, values={"model_name": "gpt-5.5-mini"})
 replayed = instantiate(llm_config, values=run.params)
 ```
 
-Save `run.params`, not the returned object. See [Create a Replayable Config](https://hyperstack.giladrubin.com/hypster/how-to/create-a-replayable-config.md).
+Save `run.params`, not the returned object. See [Create a Replayable Config](https://hypster.giladrubin.com/how-to/create-a-replayable-config.md).
 
 ### Cache a call
 
@@ -109,7 +109,7 @@ class Embedder:
         return {"vector": [1, 2, 3], "text": text}
 ```
 
-`@cached` works on instance methods only; use `cache.run(...)` for the rest. `CacheService.disk(path)` keeps entries across restarts. To cache a whole Hypergraph node, use Hypergraph's own [`cache=True`](https://hyperstack.giladrubin.com/hypergraph/patterns/caching.md) instead.
+`@cached` works on instance methods only; use `cache.run(...)` for the rest. `CacheService.disk(path)` keeps entries across restarts. To cache a whole Hypergraph node, use Hypergraph's own [`cache=True`](https://hypergraph.giladrubin.com/patterns/caching.md) instead.
 
 ### Limit a provider
 
@@ -122,7 +122,19 @@ limiter = AdaptiveLimiter(initial=3, floor=1, cap=12)
 client = httpx.AsyncClient(transport=LimitedTransport(limiter=limiter))
 ```
 
-`LimitedTransport` takes a permit for each HTTP attempt and reads 429s and `Retry-After` itself. It needs the extra: `uv add "hyperlimit[httpx] @ git+https://github.com/gilad-rubin/hyperlimit.git"`. See [HTTP admission](https://hyperstack.giladrubin.com/hyperlimit.md).
+`LimitedTransport` takes a permit for each HTTP attempt and reads 429s and `Retry-After` itself. It needs the extra: `uv add "hyperlimit[httpx] @ git+https://github.com/gilad-rubin/hyperlimit.git"`. See [HTTP admission](https://hyperlimit.giladrubin.com/index.md).
+
+### Match a rule
+
+```python
+from hyperrules import RuleSet
+
+when = {"field": "region", "operator": "in", "value": ["North", "South"]}
+rules = RuleSet([{"when": when, "text": "Ship by truck."}])
+print(rules.concat({"region": "North"}, key="text"))   # Ship by truck.
+```
+
+`first(context)` returns the first matching rule, or `None`. Group conditions with `{"combinator": "and", "conditions": [...]}`; `or` and `not` work the same way. Operators: `=`, `!=`, `in`, `not_in`, `is`, `>`, `<`, `contains`. See [Operators and missing values](https://hyperrules.giladrubin.com/index.md).
 
 ### Run a notebook
 
@@ -134,7 +146,7 @@ uv run hypernote create tmp/demo.ipynb --empty --brief
 uv run hypernote ix tmp/demo.ipynb -s 'value = 20 + 22; print(value)' --brief
 ```
 
-Repeat `setup doctor` until it reports `"hypernote_api": "ok"` before you run `create`. See the [CLI reference](https://hyperstack.giladrubin.com/hypernote/cli.md).
+Repeat `setup doctor` until it reports `"hypernote_api": "ok"` before you run `create`. See the [CLI reference](https://hypernote.giladrubin.com/cli.md).
 
 ### Approve an agent's change
 
@@ -150,7 +162,7 @@ except sp.ApprovalRequired as parked:
     maya.decide(parked.decision, option="create", reason="agreed")
 ```
 
-`agent` and `maya` are sessions of an agent and a person. The [Overview](https://hyperstack.giladrubin.com/superposition.md) has the whole runnable script.
+`agent` and `maya` are sessions of an agent and a person. The [Overview](https://superposition.giladrubin.com/index.md) has the whole runnable script.
 
 ## Gotchas
 
@@ -168,12 +180,12 @@ except sp.ApprovalRequired as parked:
 
 ## Where to look
 
-Add `.md` to a page's URL to read it as Markdown.
+Each package has its own site, `https://<package>.giladrubin.com`. Add `.md` to a page's URL to read it as Markdown; a site's first page is `/index.md`.
 
-- [Hypergraph errors](https://hyperstack.giladrubin.com/hypergraph/api-reference/errors.md): what each error means and how to fix it.
-- [Hypster public API](https://hyperstack.giladrubin.com/hypster/reference/api.md) and [error handling](https://hyperstack.giladrubin.com/hypster/reference/error-handling.md).
-- [Hypster 0.9 to 0.10](https://hyperstack.giladrubin.com/hypster/migration/upgrade-0.9-to-0.10.md): after an upgrade starts raising.
-- [Superposition API changes](https://hyperstack.giladrubin.com/superposition/decisions.md): a removed call and what to use instead.
-- [Hypernote SDK](https://hyperstack.giladrubin.com/hypernote/sdk.md): notebooks from Python.
-- [Hypercache API](https://hyperstack.giladrubin.com/hypercache/api.md): stores, policies and key rules.
-- [llms.txt](https://hyperstack.giladrubin.com/llms.txt): every page with a one-line summary. Read it when no link above fits.
+- [Hypergraph errors](https://hypergraph.giladrubin.com/api-reference/errors.md): what each error means and how to fix it.
+- [Hypster public API](https://hypster.giladrubin.com/reference/api.md) and [error handling](https://hypster.giladrubin.com/reference/error-handling.md).
+- [Hypster 0.9 to 0.10](https://hypster.giladrubin.com/migration/upgrade-0.9-to-0.10.md): after an upgrade starts raising.
+- [Superposition API changes](https://superposition.giladrubin.com/decisions.md): a removed call and what to use instead.
+- [Hypernote SDK](https://hypernote.giladrubin.com/sdk.md): notebooks from Python.
+- [Hypercache API](https://hypercache.giladrubin.com/api.md): stores, policies and key rules.
+- `https://<package>.giladrubin.com/llms.txt`: every page of that package with a one-line summary, such as [Hypergraph's](https://hypergraph.giladrubin.com/llms.txt). Read it when no link above fits.

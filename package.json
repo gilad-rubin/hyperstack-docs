@@ -6,10 +6,7 @@
   "scripts": {
     "sync": "node scripts/sync.mjs",
     "update": "node scripts/update-sources.mjs",
-    "build": "npm run sync && blume build && node scripts/audit.mjs",
-    "check": "npm run build && blume validate --strict",
-    "dev": "npm run sync && blume dev",
-    "deploy": "wrangler deploy",
+    "check": "npm run sync && node scripts/build.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
