@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { outlineLabel } from "../components/outline-label.mjs";
-import { alignRightEdge } from "../diagrams.mjs";
 import { fontCssProblems, rewriteWeightRanges } from "../scripts/font-css.mjs";
 
 const face = (weight) => `@font-face{font-family:"Inter-0f51";src:url("/a.woff2") format("woff2");font-weight:${weight};font-style:normal}`;
@@ -24,12 +23,6 @@ test("any other weight that browsers drop fails the check, and a rule outside @f
 test("turning optical sizing off fails the check, inside a media query too", () => {
   assert.equal(fontCssProblems("body{font-optical-sizing:none}@media print{h1{font-optical-sizing: none !important}}").length, 2);
   assert.deepEqual(fontCssProblems("body{font-optical-sizing:auto}"), []);
-});
-
-test("rows a few characters short of a box's top edge are padded to it, and other lines stay as written", () => {
-  const box = ["┌──────┐", "│ ab   │", "│ abc │", "│   │", "└──────┘", "│ x │ outside", "  │"].join("\n");
-  assert.equal(alignRightEdge(box), ["┌──────┐", "│ ab   │", "│ abc  │", "│      │", "└──────┘", "│ x │ outside", "  │"].join("\n"));
-  assert.equal(alignRightEdge("├── a\n│ b │\n"), "├── a\n│ b │\n");
 });
 
 test("the outline shortens a heading that is only a call signature", () => {

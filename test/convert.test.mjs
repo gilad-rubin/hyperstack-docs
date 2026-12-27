@@ -5,6 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { packages, parseSiteNames, siteNames } from "../packages.mjs";
 import { convertAll, sitesWithNewDocs } from "../scripts/convert.mjs";
+import { mermaidProblems } from "../scripts/mermaid.mjs";
 
 function writeSources(overrides = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "convert-"));
@@ -105,6 +106,37 @@ test("a link to another package's page is a full address on that package's site"
   assert.match(page, /\[page\]\(https:\/\/hypercache\.giladrubin\.com\/api#stores\) \[overview\]\(https:\/\/hypercache\.giladrubin\.com\/\)/);
   assert.match(page, /\[gone\]\(https:\/\/hypercache\.giladrubin\.com\/api\)/);
   assert.equal(warnings.length, 1);
+});
+
+const diagram = "```mermaid\nflowchart LR\n    a[\"load {x}\"] --> b{{\"is < 3?\"}}\n```";
+const convertReadme = (body) => convertAll(writeSources({ hyperlimit: { "README.md": `# hyperlimit\n\n${body}\n` } }));
+
+test("a page with a mermaid fence becomes MDX, with the diagram as written and its prose safe for MDX", () => {
+  const prose = "Keep {limit} < 3 and <= 4, `{x} < y`, and see <https://example.com/a>.\n<https://example.com/b> too, <b>bold</b>.";
+  const { files } = convertReadme(`${prose}\n\n${diagram}`).sites.hyperlimit;
+  const page = files.get("index.mdx");
+  assert.equal(files.has("index.md"), false);
+  assert.ok(page.includes(diagram));
+  assert.ok(page.includes("Keep \\{limit\\} \\< 3 and \\<= 4, `{x} < y`, and see [https://example.com/a](https://example.com/a)."));
+  assert.ok(page.includes("[https://example.com/b](https://example.com/b) too, <b>bold</b>."));
+});
+
+test("a page that only shows mermaid source inside another fence stays Markdown", () => {
+  const { files } = convertReadme(`Uses {braces}.\n\n\`\`\`\`md\n${diagram}\n\`\`\`\``).sites.hyperlimit;
+  assert.match(files.get("index.md"), /Uses \{braces\}\./);
+});
+
+test("a box drawn in text is reported, and a tree or a table is not", () => {
+  const warned = (body) => convertReadme(`\`\`\`text\n${body}\n\`\`\``).warnings;
+  assert.match(warned("┌────┐\n│ a  │\n└────┘")[0], /hyperlimit\/README\.md draws boxes in text/);
+  assert.deepEqual(warned("app\n├── a\n└── b"), []);
+});
+
+test("the audit refuses a fence that is not a diagram, and a diagram Pele cannot draw", () => {
+  const source = "flowchart LR\n  a --> b";
+  assert.deepEqual(mermaidProblems(`\`\`\`mermaid\n${source}\n\`\`\``, [source]), []);
+  assert.deepEqual(mermaidProblems(`\`\`\`mermaid\n${source}\n\`\`\``, []), ["1 mermaid fences but 0 diagrams"]);
+  assert.match(mermaidProblems("```mermaid\n```", ["flowchart LR\n  a[ --> b"])[0], /^Pele cannot draw "flowchart LR…"/);
 });
 
 test("only the sites whose published docs changed are rebuilt", () => {

@@ -4,6 +4,7 @@ import path from "node:path";
 import { parse } from "node-html-parser";
 import { hub, packages, siteNames, siteUrl } from "../packages.mjs";
 import { fontCssProblems } from "./font-css.mjs";
+import { mermaidProblems } from "./mermaid.mjs";
 import { repoRoot, siteDirectory } from "./sources.mjs";
 
 const skillFile = ".well-known/agent-skills/hyperstack/SKILL.md";
@@ -69,6 +70,7 @@ export function auditSites(names) {
       ...files.filter((file) => file.endsWith(".css")).map((file) => [file, read(file)]),
       ...[...documents].flatMap(([file, document]) => document.querySelectorAll("style").map((element) => [file, element.rawText])),
     ];
+    const diagramsOf = (route) => documents.get(htmlOf(route)).querySelectorAll("blume-mermaid").map((element) => element.getAttribute("data-source"));
     const llms = read("llms.txt");
     const search = read("blume-search.json");
     const published = JSON.parse(read(".well-known/agent-skills/index.json")).skills;
@@ -85,13 +87,16 @@ export function auditSites(names) {
       templateTags: texts.filter(([, text]) => text.includes("BLUME_TEMPLATE_TAG")).map(([file]) => file),
       unrenderedAlerts: [...documents].filter(([, document]) => /\[!(NOTE|TIP|WARNING|CAUTION)\]/.test(document.querySelector("main")?.text ?? "")).map(([file]) => file),
       fontCss: styles.flatMap(([file, css]) => fontCssProblems(css).map((problem) => `${file}: ${problem}`)),
+      diagrams: routes
+        .filter((route) => fileSet.has(htmlOf(route)) && fileSet.has(markdownOf(route)))
+        .flatMap((route) => mermaidProblems(read(markdownOf(route)), diagramsOf(route)).map((problem) => `${route}: ${problem}`)),
       headingCount: [...expectedHtml].filter((file) => documents.get(file)?.querySelectorAll("h1").length !== 1),
       missingFromLlms: routes.filter((route) => !llms.includes(`${siteUrl(name)}/${markdownOf(route)}`) && !llms.includes(`(${siteUrl(name)}${route})`)),
       missingFromSearch: routes.filter((route) => !search.includes(JSON.stringify(route))),
       skillListing: published.length === 1 && published[0].name === "hyperstack" && published[0].digest === skillDigest && read(skillFile) === skill ? [] : [JSON.stringify(published)],
       redirects: [...expectedRedirects.filter((line) => !redirects.includes(line)), ...redirects.filter((line) => !expectedRedirects.includes(line))],
     };
-    console.log(JSON.stringify({ site: name, pages: routes.length, files: files.length, ...counts }));
+    console.log(JSON.stringify({ site: name, pages: routes.length, files: files.length, ...counts, diagrams: routes.flatMap((route) => (documents.has(htmlOf(route)) ? diagramsOf(route) : [])).length }));
     return Object.entries(problems).filter(([, entries]) => entries.length).map(([problem, entries]) => [`${name} ${problem}`, entries]);
   }
 
