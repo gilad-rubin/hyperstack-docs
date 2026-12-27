@@ -17,7 +17,7 @@ Seven Python packages by Gilad Rubin. Install only the ones the task needs; thre
 | Create, run and read Jupyter notebooks from a shell or script | Hypernote | `uv add "hypernote>=0.6.0" "jupyter-server-nbmodel==0.1.1a4" --dev` | `import hypernote` | [Getting started](https://hyperstack.giladrubin.com/hypernote/getting-started.md) |
 | Keep the results of expensive calls | Hypercache | `pip install hypercache` | `import hypercache` | [Quickstart](https://hyperstack.giladrubin.com/hypercache/quickstart.md) |
 | Find how many provider calls can run at once | Hyperlimit | `uv add git+https://github.com/gilad-rubin/hyperlimit.git` | `import hyperlimit` | [Overview](https://hyperstack.giladrubin.com/hyperlimit.md) |
-| Match conditions stored as JSON or Markdown | Hyperrules | `uv add git+https://github.com/gilad-rubin/hyperrules` | `import hyperrules` | [Overview](https://hyperstack.giladrubin.com/hyperrules.md) |
+| Match conditions stored as JSON or Markdown | Hyperrules | `uv add git+https://github.com/gilad-rubin/hyperrules.git` | `import hyperrules` | [Overview](https://hyperstack.giladrubin.com/hyperrules.md) |
 
 - Hyperlimit and Hyperrules install from GitHub, not PyPI. The PyPI project named `sp` is unrelated to Superposition.
 - Keep the `>=...b1` and `>=...b2` parts: they let the installer pick a beta of that one package.
