@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { outlineLabel } from "../components/outline-label.mjs";
 import { alignRightEdge } from "../diagrams.mjs";
 import { fontCssProblems, rewriteWeightRanges } from "../scripts/font-css.mjs";
 
@@ -29,4 +30,29 @@ test("rows a few characters short of a box's top edge are padded to it, and othe
   const box = ["┌──────┐", "│ ab   │", "│ abc │", "│   │", "└──────┘", "│ x │ outside", "  │"].join("\n");
   assert.equal(alignRightEdge(box), ["┌──────┐", "│ ab   │", "│ abc  │", "│      │", "└──────┘", "│ x │ outside", "  │"].join("\n"));
   assert.equal(alignRightEdge("├── a\n│ b │\n"), "├── a\n│ b │\n");
+});
+
+test("the outline shortens a heading that is only a call signature", () => {
+  const signatures = {
+    "rename_outputs(mapping=None, /, **kwargs) -> HyperNode": "rename_outputs()",
+    "execution_plan() -> tuple[PlannedNode, ...]": "execution_plan()",
+    "HyperTable.attach(name, *, graph, outputs) -> MaterializationBranch": "HyperTable.attach()",
+    "Graph.as_table(...)": "Graph.as_table()",
+    "expose()": "expose()",
+  };
+  assert.deepEqual(Object.keys(signatures).map(outlineLabel), Object.values(signatures));
+});
+
+test("the outline keeps a sentence whole, also when it starts with a call", () => {
+  const sentences = [
+    "map_iter() Is Not a Background Handle",
+    "runner.map() vs map_over",
+    "runner.map() vs map_over for debugging",
+    "start_run() and start_map()",
+    "bind(values) and unbind(names) -> Graph",
+    "run(graph): one result",
+    "HyperTable (Incremental Tables)",
+    "Batch Processing with runner.map()",
+  ];
+  assert.deepEqual(sentences.map(outlineLabel), sentences);
 });
