@@ -1,0 +1,30 @@
+<div data-ms-page hidden></div>
+<script>
+  const place = () => {
+    const actions = document.querySelector("[data-blume-page-actions]");
+    const title = document.querySelector("#blume-content > article.prose > h1");
+    if (!(actions && title && document.querySelector("[data-ms-page]"))) return;
+    let home = document.querySelector("[data-ms-actions]");
+    if (!home) {
+      home = document.createElement("div");
+      home.className = "not-prose";
+      home.dataset.msActions = "";
+      const lead = title.nextElementSibling;
+      (lead?.matches("p") ? lead : title).after(home);
+    }
+    for (const menu of actions.querySelectorAll("details")) menu.setAttribute("data-blume-dropdown", "");
+    home.append(actions);
+  };
+  const start = () => {
+    place();
+    document.addEventListener("astro:after-swap", place);
+    window.matchMedia("(min-width: 80rem)").addEventListener("change", place);
+    document.addEventListener("click", (event) => {
+      const bar = document.querySelector<HTMLDetailsElement>("#blume-content > details[open]");
+      const target = event.target as Element;
+      if (bar && document.querySelector("[data-ms-page]") && (target.closest("a") || !bar.contains(target))) bar.open = false;
+    });
+  };
+  if (document.readyState === "complete") start();
+  else document.addEventListener("DOMContentLoaded", start, { once: true });
+</script>
