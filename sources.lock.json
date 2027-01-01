@@ -1,8 +1,8 @@
 {
-  "hypergraph": { "last-good": "adc80f6f0765cbe26dee4ba74b2b3881c491299f" },
+  "hypergraph": { "last-good": "1fd36f60aa209351f8dad53c305466b45a702222" },
   "hypster": { "last-good": "ad17ca6617988a3b3bc749b5ac1da2c3659565ac" },
   "superposition": { "last-good": "4141f02e1633151bf03734d5de6c4f03f97425ef" },
-  "hypernote": { "last-good": "9b280883ab6a98a23f2a3623e0a42cae85c96762" },
+  "hypernote": { "last-good": "98f824c3c6db60c2def40ca61527d2aace9c8a52" },
   "hypercache": { "last-good": "1f346dabcbb1da40037899acdf3dfbd430ead1b1" },
   "hyperlimit": { "last-good": "ff749925de3bc8bd87b6b8a0a4b1a020448091a7" },
   "hyperrules": { "last-good": "456d1bf82c34f0e494070908a846e86a585394c9" }
